@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Campus Lost &amp; Found</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="landing-page">
+    <header class="landing-nav">
+        <a class="landing-brand" href="{{ url_for('index') }}">Smart Campus Lost &amp; Found</a>
+        <nav class="landing-actions" aria-label="Account navigation">
+            <a class="landing-button secondary-button" href="{{ url_for('login') }}">Login</a>
+            <a class="landing-button primary-button" href="{{ url_for('register') }}">Register</a>
+        </nav>
+    </header>
+
+    <main class="container landing-main">
+        <section class="landing-hero">
+            <p class="landing-eyebrow">SMARTER CAMPUS LOST &amp; FOUND</p>
+            <h1>Lost something?<br>Let's help you find it.</h1>
+            <p class="landing-intro">Report missing or found items, discover potential matches through intelligent item matching, and reconnect lost belongings with their owners on campus.</p>
+            <div class="landing-actions landing-hero-actions">
+                <a class="landing-button primary-button" href="{{ url_for('register') }}">Get Started</a>
+                <a class="landing-button secondary-button" href="{{ url_for('login') }}">Login to Your Account</a>
+            </div>
+        </section>
+
+        <section class="landing-features" aria-labelledby="features-heading">
+            <h2 id="features-heading">How the system works</h2>
+            <div class="landing-feature-grid">
+                <article class="card landing-feature">
+                    <span class="landing-step" aria-hidden="true">01</span>
+                    <h3>Report an Item</h3>
+                    <p>Submit a lost or found item report with its details and an optional image.</p>
+                </article>
+                <article class="card landing-feature">
+                    <span class="landing-step" aria-hidden="true">02</span>
+                    <h3>Discover Potential Matches</h3>
+                    <p>The system compares item details and available images to suggest possible matches. Receive email alerts if you opt in.</p>
+                </article>
+                <article class="card landing-feature">
+                    <span class="landing-step" aria-hidden="true">03</span>
+                    <h3>Collect at Student Affairs</h3>
+                    <p>Request collection of a possible match once Student Affairs has received it, and verify ownership in person.</p>
+                </article>
+            </div>
+            <div class="card landing-reward">
+                <span class="landing-reward-icon" aria-hidden="true">★</span>
+                <div>
+                    <h3>Help your campus community</h3>
+                    <p>Earn reward points when Student Affairs confirms that an item you found has been returned to its owner.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="landing-footer">Smart Campus Lost &amp; Found &middot; A campus community system</footer>
+</body>
+</html>

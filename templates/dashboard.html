@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>
+            Welcome, {{ user.name }}!
+        </h1>
+
+
+        {% with messages = get_flashed_messages() %}
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="message">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <h2>Your Activity</h2>
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <h3>Reward Points</h3>
+                <p>⭐ {{ user.reward_points }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Lost Reports</h3>
+                <p>{{ lost_reports|length }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Found Reports</h3>
+                <p>{{ found_reports|length }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Successful Returns</h3>
+                <p>{{ successful_returns }}</p>
+            </div>
+
+        </div>
+
+
+        <p>
+            What would you like to do?
+        </p>
+
+
+        <div class="action-buttons">
+
+            <a href="{{ url_for('report_lost') }}">
+                <button class="primary-button">
+                    Report Lost Item
+                </button>
+            </a>
+
+            <a href="{{ url_for('report_found') }}">
+                <button class="primary-button">
+                    Report Found Item
+                </button>
+            </a>
+
+            <a href="{{ url_for('browse') }}">
+                <button class="secondary-button">
+                    Browse Items
+                </button>
+            </a>
+
+            <a href="{{ url_for('potential_matches') }}">
+                <button class="secondary-button">
+                    Potential Matches
+                </button>
+            </a>
+
+        </div>
+
+
+        <a href="{{ url_for('notifications_page') }}">
+
+            🔔 Notifications
+
+            {% if unread_notification_count > 0 %}
+                ({{ unread_notification_count }})
+            {% endif %}
+
+        </a>
+
+
+        <hr>
+
+
+        <h2>My Lost Reports</h2>
+
+
+        {% if lost_reports %}
+
+            {% for item in lost_reports %}
+
+                <div class="card">
+
+                    {% if item.image_path %}
+
+                        <img
+                            src="{{ url_for(
+                                'static',
+                                filename=item.image_path
+                            ) }}"
+                            class="item-image"
+                            alt="{{ item.item_name }}"
+                        >
+
+                    {% endif %}
+
+
+                    <h3>
+                        {{ item.item_name }}
+                    </h3>
+
+
+                    <p>
+                        <strong>Category:</strong>
+                        {{ item.category }}
+                    </p>
+
+
+                    <p>
+                        <strong>Lost at:</strong>
+                        {{ item.location }}
+                    </p>
+
+
+                    <p>
+                        <strong>Date:</strong>
+                        {{ item.item_date }}
+                    </p>
+
+
+                    <p>
+                        <strong>Status:</strong>
+
+                        <span class="status">
+
+                            {% if item.status == "ACTIVE" %}
+
+                                Looking for item
+
+                            {% elif item.status == "COLLECTION_PENDING" %}
+
+                                Collection Pending
+
+                            {% elif item.status == "RETURNED" %}
+
+                                ✅ Returned
+
+                            {% else %}
+
+                                {{ item.status }}
+
+                            {% endif %}
+
+                        </span>
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+
+        {% else %}
+
+            <p>
+                You have not reported any missing items.
+            </p>
+
+        {% endif %}
+
+
+        <h2>My Found Reports</h2>
+
+
+        {% if found_reports %}
+
+            {% for item in found_reports %}
+
+                <div class="card">
+
+                    {% if item.image_path %}
+
+                        <img
+                            src="{{ url_for(
+                                'static',
+                                filename=item.image_path
+                            ) }}"
+                            class="item-image"
+                            alt="{{ item.item_name }}"
+                        >
+
+                    {% endif %}
+
+
+                    <h3>
+                        {{ item.item_name }}
+                    </h3>
+
+
+                    <p>
+                        <strong>Category:</strong>
+                        {{ item.category }}
+                    </p>
+
+
+                    <p>
+                        <strong>Found at:</strong>
+                        {{ item.location }}
+                    </p>
+
+
+                    <p>
+                        <strong>Date:</strong>
+                        {{ item.item_date }}
+                    </p>
+
+
+                    <p>
+                        <strong>Status:</strong>
+
+                        <span class="status">
+
+                            {% if item.status == "AWAITING_HANDOVER" %}
+
+                                Please hand item to Student Affairs
+
+                            {% elif item.status == "AT_STUDENT_AFFAIRS" %}
+
+                                ✅ Item received by Student Affairs
+
+                            {% elif item.status == "RETURNED" %}
+
+                                ✅ Returned to owner
+
+                            {% else %}
+
+                                {{ item.status }}
+
+                            {% endif %}
+
+                        </span>
+                    </p>
+
+
+                    {% if item.status == "RETURNED" %}
+
+                        <p>
+                            ⭐ Reward earned for successful return
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+
+        {% else %}
+
+            <p>
+                You have not reported any found items.
+            </p>
+
+        {% endif %}
+
+
+        <div class="card">
+
+            <h2>Email Notification Settings</h2>
+
+
+            <form
+                method="POST"
+                action="{{ url_for('update_email_notifications') }}"
+            >
+
+                <label>
+
+                    <input
+                        type="checkbox"
+                        name="email_notifications"
+
+                        {% if user.email_notifications %}
+                            checked
+                        {% endif %}
+                    >
+
+                    Receive missing-item and potential-match alerts by email
+
+                </label>
+
+
+                <br><br>
+
+
+                <button
+                    type="submit"
+                    class="primary-button"
+                >
+                    Save Preference
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <a
+            href="{{ url_for('logout') }}"
+            class="logout-link"
+        >
+            Logout
+        </a>
+
+    </div>
+
+</body>
+</html>

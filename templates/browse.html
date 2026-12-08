@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Browse Items</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Browse Lost & Found Items</h1>
+
+
+        <div class="filter-card">
+
+            <form
+                method="GET"
+                action="{{ url_for('browse') }}"
+                class="filter-form"
+            >
+
+                <div>
+
+                    <label>Search</label>
+
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Search item..."
+                        value="{{ request.args.get('search', '') }}"
+                    >
+
+                </div>
+
+
+                <div>
+
+                    <label>Report Type</label>
+
+                    <select name="report_type">
+
+                        <option value="">
+                            All
+                        </option>
+
+                        <option value="LOST" {% if report_type == "LOST" %}selected{% endif %}>
+                            Lost
+                        </option>
+
+                        <option value="FOUND" {% if report_type == "FOUND" %}selected{% endif %}>
+                            Found
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div>
+
+                    <label>Category</label>
+
+                    <select name="category">
+
+                        <option value="">
+                            All Categories
+                        </option>
+
+                        {% for category in categories %}
+
+                            <option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>
+                                {{ category }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div>
+
+                    <label>Location</label>
+
+                    <select name="location">
+
+                        <option value="">
+                            All Locations
+                        </option>
+
+                        {% for location in locations %}
+
+                            <option value="{{ location }}" {% if selected_location == location %}selected{% endif %}>
+                                {{ location }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div>
+
+                    <button
+                        type="submit"
+                        class="primary-button"
+                    >
+                        Apply Filters
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <br>
+
+        <a href="{{ url_for('browse') }}">
+            Clear Filters
+        </a>
+
+
+        <hr>
+
+
+        <!-- ITEM RESULTS -->
+
+        {% if items %}
+
+            <div class="item-grid">
+
+                {% for item in items %}
+
+                    <div class="item-card">
+
+                        {% if item.image_path %}
+
+                            <img
+                                src="{{ url_for(
+                                    'static',
+                                    filename=item.image_path
+                                ) }}"
+                                class="item-card-image"
+                                alt="{{ item.item_name }}"
+                            >
+
+                        {% endif %}
+
+
+                        <h3>
+                            {{ item.item_name }}
+                        </h3>
+
+
+                        <p>
+
+                            {% if item.report_type == "LOST" %}
+
+                                <span class="type-lost">
+                                    🔴 Lost
+                                </span>
+
+                            {% else %}
+
+                                <span class="type-found">
+                                    🟢 Found
+                                </span>
+
+                            {% endif %}
+
+                        </p>
+
+
+                        <p>
+                            <strong>Category:</strong>
+                            {{ item.category }}
+                        </p>
+
+
+                        {% if item.brand %}
+
+                            <p>
+                                <strong>Brand:</strong>
+                                {{ item.brand }}
+                            </p>
+
+                        {% endif %}
+
+
+                        {% if item.colour %}
+
+                            <p>
+                                <strong>Colour:</strong>
+                                {{ item.colour }}
+                            </p>
+
+                        {% endif %}
+
+
+                        <p>
+                            <strong>Location:</strong>
+                            {{ item.location }}
+                        </p>
+
+
+                        <p>
+                            <strong>Date:</strong>
+                            {{ item.item_date }}
+                        </p>
+
+
+                        <p>
+                            <strong>Reported by:</strong>
+
+                            {% if item.is_anonymous %}
+
+                                Anonymous
+
+                            {% else %}
+
+                                {{ item.reporter_name }}
+
+                            {% endif %}
+
+                        </p>
+
+
+                        {% if item.description %}
+
+                            <p>
+                                {{ item.description }}
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+        {% else %}
+
+            <p>
+                No items found.
+            </p>
+
+        {% endif %}
+
+
+        <br>
+
+        <a href="{{ url_for('dashboard') }}">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</body>
+
+</html>

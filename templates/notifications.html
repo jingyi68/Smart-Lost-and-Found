@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | Smart Campus Lost &amp; Found</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="container notification-page">
+        <header class="notification-header">
+            <div>
+                <h1>Notifications</h1>
+                <p class="notification-subtitle">Stay updated on missing items and potential matches for your lost reports.</p>
+            </div>
+            <a class="landing-button secondary-button" href="{{ url_for('dashboard') }}">&larr; Back to Dashboard</a>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message" role="status">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if notifications %}
+            <p class="notification-count">{{ notifications|length }} {{ 'notification' if notifications|length == 1 else 'notifications' }}</p>
+            {% for notification in notifications %}
+                <article class="card notification-card">
+                    {% if notification.image_path %}
+                        <img
+                            src="{{ url_for('static', filename=notification.image_path) }}"
+                            class="notification-image"
+                            alt="{{ notification.item_name }}"
+                            loading="lazy"
+                        >
+                    {% else %}
+                        <div class="notification-placeholder" aria-hidden="true">🔔</div>
+                    {% endif %}
+                    <div class="notification-content">
+                        {% if notification.report_type == 'FOUND' %}
+                            <span class="notification-type">Potential Match Alert</span>
+                        {% else %}
+                            <span class="notification-type">Missing Item Alert</span>
+                        {% endif %}
+                        <h2>{{ notification.item_name }}</h2>
+                        <p>{{ notification.message }}</p>
+                        {% if notification.report_type == 'FOUND' %}
+                            <p class="notification-meta"><strong>Date Found:</strong> {{ notification.item_date }}</p>
+                            <p class="notification-meta">This is a possible match, not confirmed ownership. Check the current handover status before visiting Student Affairs.</p>
+                            <a class="landing-button primary-button" href="{{ url_for('potential_matches') }}">View Potential Matches</a>
+                        {% else %}
+                            <p class="notification-meta"><strong>Date Lost:</strong> {{ notification.item_date }}</p>
+                        {% endif %}
+                        <p class="notification-time">Notification sent: {{ notification.created_at }}</p>
+                    </div>
+                </article>
+            {% endfor %}
+        {% else %}
+            <div class="card notification-empty">
+                <span class="notification-empty-icon" aria-hidden="true">🔔</span>
+                <h2>No notifications yet</h2>
+                <p>You have no notifications. New missing-item and potential-match alerts will appear here.</p>
+                <a class="landing-button primary-button" href="{{ url_for('browse') }}">Browse Items</a>
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>

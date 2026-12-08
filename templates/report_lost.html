@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Report Lost Item</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="form-card">
+
+            <h1>Report Lost Item</h1>
+
+            {% with messages = get_flashed_messages() %}
+
+                {% if messages %}
+
+                    {% for message in messages %}
+
+                        <div class="message">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+
+            <form
+                method="POST"
+                enctype="multipart/form-data"
+            >
+
+                <div class="form-group">
+
+                    <label>Item Name</label>
+
+                    <input
+                        type="text"
+                        name="item_name"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Category</label>
+
+                    <select name="category" required>
+
+                        <option value="">
+                            Select category
+                        </option>
+
+                        {% for category in categories %}
+
+                            <option value="{{ category }}">
+                                {{ category }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Brand</label>
+
+                    <input
+                        type="text"
+                        name="brand"
+                    >
+
+                    <small>
+                        Leave blank if unknown.
+                    </small>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Colour</label>
+
+                    <input
+                        type="text"
+                        name="colour"
+                    >
+
+                    <small>
+                        Leave blank if unknown.
+                    </small>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Description</label>
+
+                    <textarea
+                        name="description"
+                        placeholder="Describe the item..."
+                    ></textarea>
+
+                    <small>
+                        Leave blank if unknown.
+                    </small>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Location Lost</label>
+
+                    <select name="location" required>
+
+                        <option value="">
+                            Select location
+                        </option>
+
+                        {% for location in locations %}
+
+                            <option value="{{ location }}">
+                                {{ location }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Date Lost</label>
+
+                    <input
+                        type="date"
+                        name="item_date"
+                        max="{{ today }}"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Item Image</label>
+
+                    <input
+                        type="file"
+                        name="image"
+                        accept=".png,.jpg,.jpeg,.webp"
+                    >
+
+                </div>
+
+
+                <div class="checkbox-group">
+
+                    <input
+                        type="checkbox"
+                        name="is_anonymous"
+                        id="is_anonymous"
+                    >
+
+                    <label for="is_anonymous">
+                        Report anonymously
+                    </label>
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <button
+                        type="submit"
+                        class="primary-button"
+                    >
+                        Submit Lost Report
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <a
+                href="{{ url_for('dashboard') }}"
+                class="back-link"
+            >
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

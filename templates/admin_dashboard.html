@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Affairs Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container admin-dashboard">
+        <header class="admin-header">
+            <div>
+                <h1>Student Affairs Dashboard</h1>
+                <p>Manage campus lost and found reports, handovers and collections.</p>
+            </div>
+            <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <h2>System Overview</h2>
+        <div class="stats admin-stats">
+            <div class="stat-card">
+                <h3>Registered Users</h3>
+                <p>{{ total_users }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Lost Reports</h3>
+                <p>{{ total_lost_reports }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Found Reports</h3>
+                <p>{{ total_found_reports }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Awaiting Handover</h3>
+                <p>{{ total_awaiting_handover }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Items at Student Affairs</h3>
+                <p>{{ total_at_student_affairs }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Pending Collection Requests</h3>
+                <p>{{ total_pending_requests }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Returned Items</h3>
+                <p>{{ total_returned_items }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Reward Points Awarded</h3>
+                <p>⭐ {{ total_reward_points }}</p>
+            </div>
+        </div>
+
+        <nav class="admin-nav" aria-label="Dashboard sections">
+            <a href="#handover">Awaiting Handover</a>
+            <a href="#collections">Collection Requests</a>
+            <a href="#held-items">Items at Student Affairs</a>
+            <a href="#recent-reports">Recent Reports</a>
+        </nav>
+
+        <section id="handover">
+            <h2>Awaiting Handover ({{ awaiting_handover|length }})</h2>
+            {% if awaiting_handover %}
+                <div class="admin-grid">
+                    {% for item in awaiting_handover %}
+                        <div class="item-card admin-item">
+                            {% if item.image_path %}
+                                <img src="{{ url_for('static', filename=item.image_path) }}"
+                                     class="admin-image" alt="{{ item.item_name }}">
+                            {% endif %}
+                            <h3>{{ item.item_name }}</h3>
+                            <p><span class="status admin-status-waiting">Awaiting Handover</span></p>
+                            <p><strong>Category:</strong> {{ item.category }}</p>
+                            <p><strong>Found at:</strong> {{ item.location }}</p>
+                            <p><strong>Date Found:</strong> {{ item.item_date }}</p>
+                            <p><strong>Finder:</strong> {{ item.finder_name }}</p>
+                            {% if item.is_anonymous %}
+                                <small>This report is anonymous to normal users.</small>
+                            {% endif %}
+                            <div class="admin-actions">
+                                <form method="POST" action="{{ url_for('confirm_item_received', item_id=item.item_id) }}">
+                                    <button type="submit" class="primary-button">Confirm Item Received</button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card admin-empty">No items are currently awaiting handover.</div>
+            {% endif %}
+        </section>
+
+        <section id="collections">
+            <h2>Collection Requests ({{ collection_requests|length }})</h2>
+            {% if collection_requests %}
+                <div class="admin-grid">
+                    {% for request in collection_requests %}
+                        <div class="item-card admin-item">
+                            {% if request.found_image %}
+                                <img src="{{ url_for('static', filename=request.found_image) }}"
+                                     class="admin-image" alt="{{ request.found_item_name }}">
+                            {% endif %}
+                            <h3>{{ request.found_item_name }}</h3>
+                            <p><span class="status admin-status-waiting">Pending In-Person Verification</span></p>
+                            <p><strong>Requested by:</strong> {{ request.requester_name }}</p>
+                            <p><strong>Email:</strong> {{ request.requester_email }}</p>
+                            <p><strong>Their missing report:</strong> {{ request.lost_item_name }}</p>
+                            <p><strong>Found item:</strong> {{ request.found_item_name }}</p>
+                            <p><strong>Match Score:</strong> {{ request.overall_score }}%</p>
+                            <p><strong>Original Finder:</strong> {{ request.finder_name }}</p>
+                            <p class="admin-note">The student should visit Student Affairs with their student identification and provide sufficient information to verify ownership.</p>
+                            <div class="admin-actions">
+                                <form method="POST" action="{{ url_for('confirm_return', request_id=request.request_id) }}">
+                                    <button type="submit" class="admin-confirm-button">Confirm Return</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('reject_collection_request', request_id=request.request_id) }}">
+                                    <button type="submit" class="admin-reject-button">Reject Request</button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card admin-empty">No pending collection requests.</div>
+            {% endif %}
+        </section>
+
+        <section id="held-items">
+            <h2>Items at Student Affairs ({{ at_student_affairs|length }})</h2>
+            {% if at_student_affairs %}
+                <div class="admin-grid">
+                    {% for item in at_student_affairs %}
+                        <div class="item-card admin-item">
+                            {% if item.image_path %}
+                                <img src="{{ url_for('static', filename=item.image_path) }}"
+                                     class="admin-image" alt="{{ item.item_name }}">
+                            {% endif %}
+                            <h3>{{ item.item_name }}</h3>
+                            <p><span class="status admin-status-held">At Student Affairs</span></p>
+                            <p><strong>Found at:</strong> {{ item.location }}</p>
+                            <p><strong>Date Found:</strong> {{ item.item_date }}</p>
+                            <p><strong>Finder:</strong> {{ item.finder_name }}</p>
+                            {% if item.is_anonymous %}
+                                <small>This report is anonymous to normal users.</small>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card admin-empty">No items are currently being held.</div>
+            {% endif %}
+        </section>
+
+        <section id="recent-reports">
+            <h2>Recent Reports</h2>
+            {% if recent_reports %}
+                <div class="card admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Item</th>
+                                <th scope="col">Type</th>
+                                <th scope="col">Location</th>
+                                <th scope="col">Reported by</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Reported at</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in recent_reports %}
+                                <tr>
+                                    <td>{{ item.item_name }}</td>
+                                    <td>
+                                        {% if item.report_type == 'LOST' %}
+                                            <span class="status admin-type-lost">Lost</span>
+                                        {% else %}
+                                            <span class="status admin-type-found">Found</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.location }}</td>
+                                    <td>{{ item.reporter_name }}</td>
+                                    <td>{{ item.status|replace('_', ' ')|title }}</td>
+                                    <td>{{ item.created_at }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="card admin-empty">No reports yet.</div>
+            {% endif %}
+        </section>
+    </div>
+</body>
+</html>

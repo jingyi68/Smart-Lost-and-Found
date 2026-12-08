@@ -1,0 +1,10 @@
+Flask
+Werkzeug
+itsdangerous
+mysql-connector-python
+python-dotenv
+Pillow
+scikit-learn
+torch
+torchvision
+transformers>=5,<6

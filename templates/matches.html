@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Potential Matches</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Potential Matches</h1>
+
+
+        {% with messages = get_flashed_messages() %}
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="message">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <p>
+            These found items may match items that you reported missing.
+        </p>
+
+
+        {% if matches %}
+
+            {% for match in matches %}
+
+                <div class="match-card">
+
+
+                    <!-- MATCH HEADER -->
+
+                    <div class="match-header">
+
+                        <h2>
+                            Potential Match
+                        </h2>
+
+
+                        <div class="match-score">
+
+                            {% if match.overall_score >= 80 %}
+
+                                ✅ High Match:
+                                {{ match.overall_score }}%
+
+                            {% else %}
+
+                                Possible Match:
+                                {{ match.overall_score }}%
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- LOST + FOUND ITEMS -->
+
+                    <div class="match-columns">
+
+
+                        <!-- LOST ITEM -->
+
+                        <div class="match-item">
+
+                            <h3>Your Lost Item</h3>
+
+
+                            {% if match.lost_image %}
+
+                                <img
+                                    src="{{ url_for(
+                                        'static',
+                                        filename=match.lost_image
+                                    ) }}"
+                                    alt="{{ match.lost_item_name }}"
+                                >
+
+                            {% else %}
+
+                                <p>
+                                    No image uploaded
+                                </p>
+
+                            {% endif %}
+
+
+                            <h4>
+                                {{ match.lost_item_name }}
+                            </h4>
+
+
+                            <p>
+                                <strong>Category:</strong>
+                                {{ match.lost_category }}
+                            </p>
+
+
+                            {% if match.lost_brand %}
+
+                                <p>
+                                    <strong>Brand:</strong>
+                                    {{ match.lost_brand }}
+                                </p>
+
+                            {% endif %}
+
+
+                            {% if match.lost_colour %}
+
+                                <p>
+                                    <strong>Colour:</strong>
+                                    {{ match.lost_colour }}
+                                </p>
+
+                            {% endif %}
+
+
+                            <p>
+                                <strong>Lost Location:</strong>
+                                {{ match.lost_location }}
+                            </p>
+
+
+                            <p>
+                                <strong>Date Lost:</strong>
+                                {{ match.lost_date }}
+                            </p>
+
+                        </div>
+
+
+                        <!-- FOUND ITEM -->
+
+                        <div class="match-item">
+
+                            <h3>Possible Found Item</h3>
+
+
+                            {% if match.found_image %}
+
+                                <img
+                                    src="{{ url_for(
+                                        'static',
+                                        filename=match.found_image
+                                    ) }}"
+                                    alt="{{ match.found_item_name }}"
+                                >
+
+                            {% else %}
+
+                                <p>
+                                    No image uploaded
+                                </p>
+
+                            {% endif %}
+
+
+                            <h4>
+                                {{ match.found_item_name }}
+                            </h4>
+
+
+                            <p>
+                                <strong>Category:</strong>
+                                {{ match.found_category }}
+                            </p>
+
+
+                            {% if match.found_brand %}
+
+                                <p>
+                                    <strong>Brand:</strong>
+                                    {{ match.found_brand }}
+                                </p>
+
+                            {% endif %}
+
+
+                            {% if match.found_colour %}
+
+                                <p>
+                                    <strong>Colour:</strong>
+                                    {{ match.found_colour }}
+                                </p>
+
+                            {% endif %}
+
+
+                            <p>
+                                <strong>Found Location:</strong>
+                                {{ match.found_location }}
+                            </p>
+
+
+                            <p>
+                                <strong>Date Found:</strong>
+                                {{ match.found_date }}
+                            </p>
+
+
+                            {% if match.found_description %}
+
+                                <p>
+                                    <strong>Description:</strong>
+                                    {{ match.found_description }}
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- SIMILARITY SCORES -->
+
+                    <div class="similarity-section">
+
+                        <p>
+                            <strong>Overall Similarity:</strong>
+                            {{ match.overall_score }}%
+                        </p>
+
+
+                        <p>
+                            <strong>Details Similarity:</strong>
+                            {{ match.details_score }}%
+                        </p>
+
+
+                        {% if match.image_score is not none %}
+
+                            <p>
+                                <strong>Image Similarity:</strong>
+                                {{ match.image_score }}%
+                            </p>
+
+                        {% else %}
+
+                            <p>
+                                <strong>Image Similarity:</strong>
+                                Not available
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- STUDENT AFFAIRS STATUS -->
+
+                    <div class="match-status">
+
+                        {% if match.request_status == "REJECTED" %}
+
+                            <p>This collection request was rejected by Student Affairs.</p>
+
+                        {% elif match.request_status == "PENDING" %}
+
+                            <p>Your collection request is pending. Please visit Student Affairs for ownership verification.</p>
+
+                        {% elif match.lost_status == "COLLECTION_PENDING" %}
+
+                            <p>You already have a pending collection request for this missing item.</p>
+
+                        {% elif match.found_status == "AT_STUDENT_AFFAIRS" and match.lost_status == "ACTIVE" %}
+
+                            <p>
+                                ✅ This item is currently being held by
+                                Student Affairs.
+                            </p>
+
+
+                            <form
+                                method="POST"
+                                action="{{ url_for(
+                                    'request_collection',
+                                    match_id=match.match_id
+                                ) }}"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="primary-button"
+                                >
+                                    This Might Be My Item
+                                </button>
+
+                            </form>
+
+
+                        {% elif match.found_status == "AWAITING_HANDOVER" %}
+
+                            <p>
+                                ⏳ This item has been reported as found,
+                                but has not yet been handed to
+                                Student Affairs.
+                            </p>
+
+
+                        {% elif match.found_status == "RETURNED" %}
+
+                            <p>
+                                This item has already been returned
+                                to its owner.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+
+        {% else %}
+
+            <div class="card">
+
+                <p>
+                    No potential matches have been found yet.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+
+        <a
+            href="{{ url_for('dashboard') }}"
+            class="back-link"
+        >
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</body>
+
+</html>
